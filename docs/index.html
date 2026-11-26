@@ -9,6 +9,8 @@
             --primary-color: #2563eb;
             --secondary-color: #1e40af;
             --accent-color: #059669;
+            --security-color: #7c3aed;
+            --security-dark: #5b21b6;
             --bg-color: #f8fafc;
             --card-bg: #ffffff;
             --text-color: #1e293b;
@@ -99,6 +101,9 @@
         .part3-table th {
             background-color: var(--accent-color);
         }
+        .part4-table th {
+            background-color: var(--security-color);
+        }
         tr:nth-child(even) {
             background-color: #f8fafc;
         }
@@ -120,12 +125,18 @@
         .qa-box.part3 {
             border-left-color: var(--accent-color);
         }
+        .qa-box.part4 {
+            border-left-color: var(--security-color);
+        }
         .qa-box h3 {
             margin-top: 0;
             color: var(--secondary-color);
         }
         .qa-box.part3 h3 {
             color: #065f46;
+        }
+        .qa-box.part4 h3 {
+            color: var(--security-dark);
         }
         .code-inline {
             background: #e2e8f0;
@@ -453,6 +464,106 @@
             <ul>
                 <li><strong>Mục tiêu chung của con số 3:</strong> Cân bằng tối ưu giữa <strong>khả năng chịu lỗi (Fault Tolerance)</strong> và <strong>chi phí lưu trữ</strong>, đồng thời đảm bảo số nút luôn là <strong>số lẻ (quorum = 2)</strong>. Khi 1 nút gặp sự cố, 2 nút còn lại vẫn đạt đa số phiếu để duy trì hoạt động liên tục và tránh tình trạng chia rẽ mạng (<em>split-brain</em>).</li>
                 <li><strong>Sự khác biệt về đơn vị nhân bản:</strong> MongoDB Atlas thực hiện <strong>nhân bản mức logic trên toàn bộ cơ sở dữ liệu</strong> (mỗi nút trong Replica Set lưu giữ một bản sao hoàn chỉnh của tất cả các collection thông qua nhật ký <em>Oplog</em>); ngược lại, HDFS thực hiện <strong>nhân bản mức khối vật lý của tệp</strong> (chia nhỏ từng tệp lớn thành các khối 128 MB độc lập và phân tán các bản sao của từng khối sang 3 DataNode khác nhau).</li>
+            </ul>
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- PHẦN BÀI 4 -->
+        <h2>Phần 4: Bảo mật Ứng dụng Đám mây</h2>
+
+        <h3>4.1. Phần C — Kết quả Quét Lỗ hổng Docker Image (Trivy)</h3>
+        <table class="part4-table">
+            <thead>
+                <tr>
+                    <th style="width: 34%;">Image</th>
+                    <th style="width: 22%;">Kích thước</th>
+                    <th style="width: 22%;">HIGH</th>
+                    <th style="width: 22%;">CRITICAL</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="code-inline">node:22-alpine</span> (<span class="code-inline">notes-api:alpine</span>)</td>
+                    <td>289MB</td>
+                    <td>10</td>
+                    <td>0</td>
+                </tr>
+                <tr>
+                    <td><span class="code-inline">node:22</span> (<span class="code-inline">notes-api:full</span>)</td>
+                    <td>1.67GB</td>
+                    <td>469</td>
+                    <td>20</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>4.2. Phần D — Phân tích Quyết định Rủi ro</h3>
+        <table class="part4-table">
+            <thead>
+                <tr>
+                    <th style="width: 26%;">Tiêu chí phân tích</th>
+                    <th style="width: 74%;">Nội dung điền vào báo cáo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Rủi ro cụ thể của <span class="code-inline">0.0.0.0/0</span></strong></td>
+                    <td>Cho phép mọi địa chỉ IP trên Internet kết nối tới cổng của cluster MongoDB Atlas, làm mở rộng tối đa bề mặt tấn công: kẻ xấu có thể dò quét cổng, thực hiện tấn công vét cạn mật khẩu (brute-force), làm cạn kiệt kết nối gói M0, hoặc truy cập thẳng vào dữ liệu nếu chuỗi <span class="code-inline">MONGODB_URI</span> bị rò rỉ.</td>
+                </tr>
+                <tr>
+                    <td><strong>Các biện pháp bù trừ đang có</strong></td>
+                    <td>
+                        1. Phân quyền tối thiểu: Tài khoản <span class="code-inline">notes_app</span> chỉ có quyền <span class="code-inline">readWrite</span> trên duy nhất cơ sở dữ liệu <span class="code-inline">notes</span>, không có quyền quản trị cluster.<br>
+                        2. Mật khẩu ngẫu nhiên phức tạp: Mật khẩu của <span class="code-inline">notes_app</span> được sinh ngẫu nhiên dài, chống dò đoán.<br>
+                        3. Mã hóa đường truyền bắt buộc: Atlas ép buộc mọi kết nối sử dụng giao thức TLS/SSL, chống nghe lén gói tin.<br>
+                        4. Tách biệt bí mật khỏi mã nguồn: <span class="code-inline">MONGODB_URI</span> được lưu trong GitHub Codespaces Secrets, không nằm trong mã nguồn hay lịch sử Git và được bảo vệ bởi Push Protection.
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Phương án tốt hơn khi có ngân sách</strong></td>
+                    <td>
+                        1. Whitelist IP tĩnh (Static Outbound IP): Triển khai máy chủ API qua NAT Gateway hoặc gói hosting hỗ trợ IP đầu ra cố định, sau đó chỉ mở đúng địa chỉ IP tĩnh đó trên Atlas thay cho <span class="code-inline">0.0.0.0/0</span>.<br>
+                        2. Private Endpoint / VPC Peering: Nâng cấp cluster lên gói Dedicated (M10+) để dùng AWS PrivateLink hoặc VPC Peering, đưa toàn bộ kết nối vào mạng nội bộ đám mây và đóng hoàn toàn truy cập từ Internet công cộng.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>4.3. Giải đáp Câu hỏi Phản biện (Phần 4)</h3>
+
+        <div class="qa-box part4">
+            <h3>1. JWT có thời hạn 1 giờ và không lưu trên máy chủ. Nếu token bị lộ, hệ thống làm gì được trong 1 giờ đó? Đề xuất một cách khắc phục và nêu chi phí của nó.</h3>
+            <ul>
+                <li><strong>Khả năng của hệ thống hiện tại:</strong> Vì JWT là phi trạng thái (stateless) và không lưu phiên trên máy chủ, hệ thống không thể thu hồi (revoke) riêng lẻ token bị lộ trong suốt 1 giờ đó (trừ khi đổi <span class="code-inline">JWT_SECRET</span> khiến toàn bộ người dùng khác bị đăng xuất theo). Kẻ tấn công nắm token có toàn quyền truy cập API dưới danh nghĩa nạn nhân cho đến khi token tự hết hạn.</li>
+                <li><strong>Cách khắc phục:</strong> Sử dụng danh sách từ chối (Token Blacklist/Denylist) lưu trên bộ nhớ đệm tốc độ cao (như Redis) chứa mã định danh <span class="code-inline">jti</span> của các token bị thu hồi với thời gian sống (TTL) bằng thời gian hiệu lực còn lại của token; hoặc rút ngắn thời hạn Access Token xuống còn 5–15 phút kết hợp cơ chế Refresh Token lưu trong cơ sở dữ liệu.</li>
+                <li><strong>Chi phí đánh đổi:</strong> Mất tính chất phi trạng thái thuần túy, phát sinh chi phí vận hành hạ tầng lưu trữ (Redis hoặc bảng Refresh Token trong DB) và tăng độ trễ (latency) vì máy chủ phải thực hiện thêm 1 truy vấn kiểm tra trạng thái token ở mỗi yêu cầu.</li>
+            </ul>
+        </div>
+
+        <div class="qa-box part4">
+            <h3>2. Vì sao image Alpine thường có ít lỗ hổng hơn? Ít lỗ hổng được báo cáo có đồng nghĩa với an toàn hơn không?</h3>
+            <p><strong>Vì sao ít lỗ hổng hơn:</strong> Image Alpine Linux được thiết kế tối giản (chỉ vài MB nhân nền), sử dụng <span class="code-inline">musl libc</span> và <span class="code-inline">BusyBox</span>, loại bỏ hoàn toàn các gói công cụ và thư viện hệ điều hành đồ sộ không cần thiết (như <span class="code-inline">bash</span>, <span class="code-inline">curl</span>, trình biên dịch C trên bản Debian <span class="code-inline">node:22</span> đầy đủ). Bề mặt tấn công nhỏ và ít gói cài đặt sẵn hơn nên số lượng CVE được quét ra giảm mạnh (10 lỗ hổng so với 489 lỗ hổng).</p>
+            <p><strong>Không hoàn toàn.</strong> Số CVE thấp chỉ phản ánh phần gói hệ điều hành nền ít bị ảnh hưởng bởi các lỗ hổng đã công bố, chứ không đảm bảo an toàn tuyệt đối vì:</p>
+            <ul>
+                <li>Ứng dụng vẫn có thể tồn tại lỗ hổng ở tầng mã nguồn (như NoSQL injection, sai phân quyền, lộ secret) hoặc chạy container bằng quyền <span class="code-inline">root</span>.</li>
+                <li>Hệ thống vẫn có thể chứa lỗ hổng chưa được phát hiện/công bố (zero-day) hoặc gặp lỗi tương thích hành vi do dùng <span class="code-inline">musl libc</span> thay cho <span class="code-inline">glibc</span> chuẩn.</li>
+            </ul>
+        </div>
+
+        <div class="qa-box part4">
+            <h3>3. Phân chia trách nhiệm theo Mô hình trách nhiệm chia sẻ (Shared Responsibility Model)</h3>
+            <p><strong>Trách nhiệm của nhà cung cấp dịch vụ (MongoDB Atlas &amp; Supabase):</strong></p>
+            <ul>
+                <li>Bảo mật hạ tầng vật lý trung tâm dữ liệu, mạng lưới, phần cứng máy chủ và hệ điều hành nền.</li>
+                <li>Cập nhật bản vá bảo mật cho lõi cơ sở dữ liệu MongoDB và dịch vụ lưu trữ đối tượng (Supabase Storage).</li>
+                <li>Đảm bảo cơ chế cô lập dữ liệu giữa các khách hàng (multi-tenant isolation), tính sẵn sàng của dịch vụ và cung cấp sẵn kênh truyền mã hóa TLS mặc định.</li>
+            </ul>
+            <p><strong>Trách nhiệm của nhóm phát triển (Sinh viên):</strong></p>
+            <ul>
+                <li>Quản lý và bảo vệ bí mật (<span class="code-inline">MONGODB_URI</span>, <span class="code-inline">SUPABASE_SERVICE_KEY</span>, <span class="code-inline">JWT_SECRET</span>), tuyệt đối không đưa vào mã nguồn hay lịch sử Git.</li>
+                <li>Cấu hình kiểm soát truy cập mạng (Network Access trên Atlas) và phân quyền tối thiểu cho tài khoản ứng dụng (<span class="code-inline">notes_app</span> chỉ có quyền <span class="code-inline">readWrite</span> trên DB <span class="code-inline">notes</span>).</li>
+                <li>Xây dựng logic xác thực, phân quyền sở hữu dữ liệu (<span class="code-inline">requireAuth</span>, lọc truy vấn theo <span class="code-inline">owner</span>), kiểm soát dữ liệu đầu vào chống tiêm nhiễm/quá tải (<span class="code-inline">sanitizeFilter</span>, giới hạn kích thước tệp upload) và quét, cập nhật lỗ hổng cho thư viện phụ thuộc (<span class="code-inline">npm audit</span>) cũng như Docker image của ứng dụng.</li>
             </ul>
         </div>
 
