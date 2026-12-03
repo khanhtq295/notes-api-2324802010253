@@ -11,6 +11,8 @@
             --accent-color: #059669;
             --security-color: #7c3aed;
             --security-dark: #5b21b6;
+            --deploy-color: #d97706;
+            --deploy-dark: #92400e;
             --bg-color: #f8fafc;
             --card-bg: #ffffff;
             --text-color: #1e293b;
@@ -61,6 +63,17 @@
         .individual-info p {
             margin: 6px 0;
         }
+        .deploy-links-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 4px solid var(--deploy-color);
+            padding: 18px 22px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+        }
+        .deploy-links-box p {
+            margin: 6px 0;
+        }
         .similarity-box {
             background: #ecfdf5;
             border: 1px solid #a7f3d0;
@@ -104,6 +117,12 @@
         .part4-table th {
             background-color: var(--security-color);
         }
+        .part5-table th {
+            background-color: var(--deploy-color);
+        }
+        .text-center {
+            text-align: center;
+        }
         tr:nth-child(even) {
             background-color: #f8fafc;
         }
@@ -128,6 +147,9 @@
         .qa-box.part4 {
             border-left-color: var(--security-color);
         }
+        .qa-box.part5 {
+            border-left-color: var(--deploy-color);
+        }
         .qa-box h3 {
             margin-top: 0;
             color: var(--secondary-color);
@@ -137,6 +159,9 @@
         }
         .qa-box.part4 h3 {
             color: var(--security-dark);
+        }
+        .qa-box.part5 h3 {
+            color: var(--deploy-dark);
         }
         .code-inline {
             background: #e2e8f0;
@@ -179,6 +204,7 @@
             <p><strong>Mã số sinh viên:</strong> 2324802010253</p>
             <p><strong>Lớp:</strong> D23CNTT01 — Ngành Công nghệ thông tin, Trường Đại học Thủ Dầu Một</p>
             <p><strong>GitHub Repository:</strong> <a href="https://github.com/khanhtq295/notes-api-2324802010253" target="_blank">notes-api-2324802010253</a></p>
+            <p><strong>API Production (Vercel):</strong> <a href="https://notes-api-2324802010253.vercel.app" target="_blank">https://notes-api-2324802010253.vercel.app</a></p>
         </div>
 
         <!-- PHẦN BÀI 2 -->
@@ -514,17 +540,17 @@
                 <tr>
                     <td><strong>Các biện pháp bù trừ đang có</strong></td>
                     <td>
-                        1. Phân quyền tối thiểu: Tài khoản <span class="code-inline">notes_app</span> chỉ có quyền <span class="code-inline">readWrite</span> trên duy nhất cơ sở dữ liệu <span class="code-inline">notes</span>, không có quyền quản trị cluster.<br>
-                        2. Mật khẩu ngẫu nhiên phức tạp: Mật khẩu của <span class="code-inline">notes_app</span> được sinh ngẫu nhiên dài, chống dò đoán.<br>
-                        3. Mã hóa đường truyền bắt buộc: Atlas ép buộc mọi kết nối sử dụng giao thức TLS/SSL, chống nghe lén gói tin.<br>
-                        4. Tách biệt bí mật khỏi mã nguồn: <span class="code-inline">MONGODB_URI</span> được lưu trong GitHub Codespaces Secrets, không nằm trong mã nguồn hay lịch sử Git và được bảo vệ bởi Push Protection.
+1. Phân quyền tối thiểu: Tài khoản <span class="code-inline">notes_app</span> chỉ có quyền <span class="code-inline">readWrite</span> trên duy nhất cơ sở dữ liệu <span class="code-inline">notes</span>, không có quyền quản trị cluster.<br>
+2. Mật khẩu ngẫu nhiên phức tạp: Mật khẩu của <span class="code-inline">notes_app</span> được sinh ngẫu nhiên dài, chống dò đoán.<br>
+3. Mã hóa đường truyền bắt buộc: Atlas ép buộc mọi kết nối sử dụng giao thức TLS/SSL, chống nghe lén gói tin.<br>
+4. Tách biệt bí mật khỏi mã nguồn: <span class="code-inline">MONGODB_URI</span> được lưu trong GitHub Codespaces Secrets, không nằm trong mã nguồn hay lịch sử Git và được bảo vệ bởi Push Protection.
                     </td>
                 </tr>
                 <tr>
                     <td><strong>Phương án tốt hơn khi có ngân sách</strong></td>
                     <td>
-                        1. Whitelist IP tĩnh (Static Outbound IP): Triển khai máy chủ API qua NAT Gateway hoặc gói hosting hỗ trợ IP đầu ra cố định, sau đó chỉ mở đúng địa chỉ IP tĩnh đó trên Atlas thay cho <span class="code-inline">0.0.0.0/0</span>.<br>
-                        2. Private Endpoint / VPC Peering: Nâng cấp cluster lên gói Dedicated (M10+) để dùng AWS PrivateLink hoặc VPC Peering, đưa toàn bộ kết nối vào mạng nội bộ đám mây và đóng hoàn toàn truy cập từ Internet công cộng.
+1. Whitelist IP tĩnh (Static Outbound IP): Triển khai máy chủ API qua NAT Gateway hoặc gói hosting hỗ trợ IP đầu ra cố định, sau đó chỉ mở đúng địa chỉ IP tĩnh đó trên Atlas thay cho <span class="code-inline">0.0.0.0/0</span>.<br>
+2. Private Endpoint / VPC Peering: Nâng cấp cluster lên gói Dedicated (M10+) để dùng AWS PrivateLink hoặc VPC Peering, đưa toàn bộ kết nối vào mạng nội bộ đám mây và đóng hoàn toàn truy cập từ Internet công cộng.
                     </td>
                 </tr>
             </tbody>
@@ -564,6 +590,144 @@
                 <li>Quản lý và bảo vệ bí mật (<span class="code-inline">MONGODB_URI</span>, <span class="code-inline">SUPABASE_SERVICE_KEY</span>, <span class="code-inline">JWT_SECRET</span>), tuyệt đối không đưa vào mã nguồn hay lịch sử Git.</li>
                 <li>Cấu hình kiểm soát truy cập mạng (Network Access trên Atlas) và phân quyền tối thiểu cho tài khoản ứng dụng (<span class="code-inline">notes_app</span> chỉ có quyền <span class="code-inline">readWrite</span> trên DB <span class="code-inline">notes</span>).</li>
                 <li>Xây dựng logic xác thực, phân quyền sở hữu dữ liệu (<span class="code-inline">requireAuth</span>, lọc truy vấn theo <span class="code-inline">owner</span>), kiểm soát dữ liệu đầu vào chống tiêm nhiễm/quá tải (<span class="code-inline">sanitizeFilter</span>, giới hạn kích thước tệp upload) và quét, cập nhật lỗ hổng cho thư viện phụ thuộc (<span class="code-inline">npm audit</span>) cũng như Docker image của ứng dụng.</li>
+            </ul>
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- PHẦN BÀI 5 -->
+        <h2>Phần 5: Triển khai qua các Mô hình Dịch vụ (PaaS, IaaS, SaaS)</h2>
+
+        <div class="deploy-links-box">
+            <p><strong>URL Ứng dụng (Vercel PaaS/Serverless — Region <span class="code-inline">sin1</span>):</strong> <a href="https://notes-api-2324802010253.vercel.app" target="_blank">https://notes-api-2324802010253.vercel.app</a></p>
+            <p><strong>Pipeline CI/CD (GitHub Actions):</strong> <a href="https://github.com/khanhtq295/notes-api-2324802010253/actions" target="_blank">https://github.com/khanhtq295/notes-api-2324802010253/actions</a></p>
+        </div>
+
+        <h3>5.1. Phần D — Ma trận Trách nhiệm Chia sẻ (Shared Responsibility Matrix)</h3>
+        <table class="part5-table">
+            <thead>
+                <tr>
+                    <th style="width: 32%;">Lớp</th>
+                    <th class="text-center" style="width: 17%;">Azure VM (IaaS)</th>
+                    <th class="text-center" style="width: 17%;">Vercel (PaaS/FaaS)</th>
+                    <th class="text-center" style="width: 17%;">MongoDB Atlas (DBaaS)</th>
+                    <th class="text-center" style="width: 17%;">GitHub (SaaS)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Phần cứng, mạng vật lý</strong></td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                </tr>
+                <tr>
+                    <td><strong>Ảo hóa</strong></td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                </tr>
+                <tr>
+                    <td><strong>Hệ điều hành, vá lỗi</strong></td>
+                    <td class="text-center">Nhóm</td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                </tr>
+                <tr>
+                    <td><strong>Runtime (Node.js, MongoDB server)</strong></td>
+                    <td class="text-center">Nhóm</td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                </tr>
+                <tr>
+                    <td><strong>Mã ứng dụng</strong></td>
+                    <td class="text-center">Nhóm</td>
+                    <td class="text-center">Nhóm</td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC</td>
+                </tr>
+                <tr>
+                    <td><strong>Dữ liệu và phân quyền truy cập</strong></td>
+                    <td class="text-center">Nhóm</td>
+                    <td class="text-center">Nhóm</td>
+                    <td class="text-center">Nhóm</td>
+                    <td class="text-center">Nhóm</td>
+                </tr>
+                <tr>
+                    <td><strong>Co giãn khi tải tăng</strong></td>
+                    <td class="text-center">Nhóm</td>
+                    <td class="text-center">NCC</td>
+                    <td class="text-center">NCC / Nhóm</td>
+                    <td class="text-center">NCC</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>5.2. Phần D — Bảng So sánh Số liệu Thực nghiệm</h3>
+        <p>Kết quả đo độ trễ trên Vercel sau 15 phút nghỉ (5 lần gọi liên tiếp tới <span class="code-inline">https://notes-api-2324802010253.vercel.app/</span>): <span class="code-inline">1.181836s</span>, <span class="code-inline">0.061889s</span>, <span class="code-inline">0.327946s</span>, <span class="code-inline">0.113742s</span>, <span class="code-inline">0.043908s</span>.</p>
+        <table class="part5-table">
+            <thead>
+                <tr>
+                    <th style="width: 34%;">Tiêu chí</th>
+                    <th style="width: 33%;">Vercel (PaaS / Serverless)</th>
+                    <th style="width: 33%;">Azure VM (IaaS — Tùy chọn)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Số bước thao tác đến khi chạy được</strong></td>
+                    <td><strong>4 bước</strong> (Tạo <span class="code-inline">api/index.js</span>, <span class="code-inline">vercel.json</span>, Import repo từ GitHub, nhập 4 biến môi trường &amp; Deploy)</td>
+                    <td><strong>8 bước</strong> (Build/push image lên GHCR, tạo RG/VM Ubuntu, mở cổng 22 &amp; 80, SSH, cài Docker, tạo <span class="code-inline">app.env</span>, chạy <span class="code-inline">docker run</span>)</td>
+                </tr>
+                <tr>
+                    <td><strong>Độ trễ lần gọi đầu / trung bình 4 lần sau (giây)</strong></td>
+                    <td><strong>Lần 1: 1.182s / TB 4 lần sau: 0.137s</strong></td>
+                    <td>Không triển khai <em>(phần tùy chọn)</em></td>
+                </tr>
+                <tr>
+                    <td><strong>Ai cập nhật Node.js khi có bản vá</strong></td>
+                    <td><strong>NCC (Vercel)</strong> tự động cập nhật môi trường thực thi Node.js 22</td>
+                    <td><strong>Nhóm</strong> tự cập nhật image và triển khai lại container trên VM</td>
+                </tr>
+                <tr>
+                    <td><strong>Chi phí trong tháng</strong></td>
+                    <td><strong>$0 / tháng</strong> (Gói Hobby miễn phí, tự động scale-to-zero)</td>
+                    <td><strong>~$7.5 – $10 / tháng</strong> (Máy ảo <span class="code-inline">Standard_B1s</span> chạy 24/7)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>5.3. Giải đáp Câu hỏi Phản biện (Phần 5)</h3>
+
+        <div class="qa-box part5">
+            <h3>1. Một cửa hàng nhỏ ở Thủ Dầu Một có lượng truy cập thấp, dồn vào giờ trưa và tối. Đề xuất mô hình dịch vụ cho họ và lập luận bằng số liệu khởi động lạnh, chi phí, công vận hành.</h3>
+            <p><strong>Đề xuất:</strong> Lựa chọn mô hình <strong>PaaS / Serverless</strong> (như Vercel).</p>
+            <ul>
+                <li><strong>Chi phí:</strong> Lưu lượng chỉ tập trung vào hai khung giờ trưa và tối, các khoảng thời gian còn lại gần như bằng 0. Cơ chế tự động thu hồi tài nguyên về 0 khi nhàn rỗi (<em>scale-to-zero</em>) giúp chi phí vận hành bằng <strong>$0/tháng</strong> trong gói miễn phí, tiết kiệm hơn nhiều so với thuê máy ảo IaaS chạy 24/7 (~$7.5 – $10/tháng) gây lãng phí tài nguyên.</li>
+                <li><strong>Khởi động lạnh (Cold Start):</strong> Chỉ vị khách đầu tiên truy cập vào đầu giờ trưa hoặc tối chịu độ trễ khởi động lạnh khoảng <strong>1 – 2 giây</strong> (thực tế đo được là <strong>1.182s</strong>); toàn bộ khách truy cập sau đó trong khung giờ cao điểm đều nhận phản hồi tức thì (trung bình <strong>0.137s</strong>) vì instance đã nóng. Mức trễ này hoàn toàn chấp nhận được với cửa hàng nhỏ.</li>
+                <li><strong>Công vận hành:</strong> Cửa hàng không có nhân sự IT chuyên trách; nền tảng PaaS tự động quản lý hệ điều hành, cập nhật runtime Node.js, cấp chứng chỉ SSL và tự co giãn khi lượng khách tăng đột biến mà không cần quản trị thủ công.</li>
+            </ul>
+        </div>
+
+        <div class="qa-box part5">
+            <h3>2. Vì sao <span class="code-inline">api/index.js</span> phải giữ biến <span class="code-inline">ready</span> bên ngoài hàm xử lý? Điều gì xảy ra với số kết nối tới Atlas (giới hạn 500 ở gói miễn phí) nếu mỗi yêu cầu mở một kết nối mới?</h3>
+            <ul>
+                <li><strong>Lý do giữ biến <span class="code-inline">ready</span> ở phạm vi module (ngoài handler):</strong> Trên môi trường Serverless, các yêu cầu đến liên tiếp sẽ tái sử dụng lại cùng một container đang hoạt động (<em>warm instance</em>). Khai báo <span class="code-inline">let ready;</span> bên ngoài giúp lưu cache Promise kết nối cơ sở dữ liệu trong bộ nhớ của container đó, chỉ mở kết nối một lần lúc khởi động và dùng chung cho mọi yêu cầu tiếp theo.</li>
+                <li><strong>Hậu quả nếu mỗi yêu cầu mở một kết nối mới:</strong> Mỗi request phải tốn thêm thời gian bắt tay TCP/TLS và xác thực với MongoDB Atlas làm giảm hiệu năng. Nghiêm trọng hơn, gói miễn phí MongoDB Atlas M0 chỉ cho phép tối đa <strong>500 kết nối đồng thời</strong>; khi lượng truy cập tăng cao hoặc các socket cũ chưa kịp đóng, hệ thống sẽ nhanh chóng chạm ngưỡng 500 connections và gây sập toàn bộ API với lỗi <span class="code-inline">Too many connections</span>.</li>
+            </ul>
+        </div>
+
+        <div class="qa-box part5">
+            <h3>3. GitHub vừa là SaaS (bạn dùng giao diện web), vừa cung cấp Actions và Codespaces. Ranh giới giữa các mô hình dịch vụ có luôn rõ ràng không? Cho ví dụ.</h3>
+            <p><strong>Nhận định:</strong> Ranh giới giữa IaaS, PaaS và SaaS trong điện toán đám mây hiện đại <strong>không hoàn toàn tách biệt mà ngày càng giao thoa</strong>. Các nhà cung cấp thường xây dựng hệ sinh thái đa tầng tích hợp trên cùng một nền tảng thay vì chỉ đóng khung ở một mô hình duy nhất.</p>
+            <ul>
+                <li><strong>SaaS:</strong> Giao diện web quản lý mã nguồn, Issues, Pull Requests — người dùng cuối sử dụng trực tiếp phần mềm hoàn chỉnh qua trình duyệt.</li>
+                <li><strong>PaaS / FaaS:</strong> <strong>GitHub Actions</strong> và <strong>GitHub Pages</strong> — lập trình viên chỉ cần đưa mã nguồn hoặc tệp cấu hình workflow YAML lên, nền tảng tự động cấp phát môi trường thực thi kiểm thử hoặc lưu trữ web tĩnh mà không cần quản trị máy chủ.</li>
+                <li><strong>IaaS / DaaS:</strong> <strong>GitHub Codespaces</strong> — cung cấp môi trường máy ảo Linux/container riêng biệt có quyền <span class="code-inline">sudo</span>, cho phép cài đặt công cụ hệ thống, chạy Docker daemon và tùy biến hạ tầng tương tự máy chủ ảo.</li>
             </ul>
         </div>
 
