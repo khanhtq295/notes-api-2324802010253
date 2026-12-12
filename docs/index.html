@@ -13,6 +13,8 @@
             --security-dark: #5b21b6;
             --deploy-color: #d97706;
             --deploy-dark: #92400e;
+            --sre-color: #0891b2;
+            --sre-dark: #155e75;
             --bg-color: #f8fafc;
             --card-bg: #ffffff;
             --text-color: #1e293b;
@@ -74,6 +76,17 @@
         .deploy-links-box p {
             margin: 6px 0;
         }
+        .sre-links-box {
+            background: #ecfeff;
+            border: 1px solid #a5f3fc;
+            border-left: 4px solid var(--sre-color);
+            padding: 18px 22px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+        }
+        .sre-links-box p {
+            margin: 6px 0;
+        }
         .similarity-box {
             background: #ecfdf5;
             border: 1px solid #a7f3d0;
@@ -120,13 +133,16 @@
         .part5-table th {
             background-color: var(--deploy-color);
         }
+        .part6-table th {
+            background-color: var(--sre-color);
+        }
         .text-center {
             text-align: center;
         }
         tr:nth-child(even) {
             background-color: #f8fafc;
         }
-        ul {
+        ul, ol {
             padding-left: 20px;
         }
         li {
@@ -150,6 +166,9 @@
         .qa-box.part5 {
             border-left-color: var(--deploy-color);
         }
+        .qa-box.part6 {
+            border-left-color: var(--sre-color);
+        }
         .qa-box h3 {
             margin-top: 0;
             color: var(--secondary-color);
@@ -163,12 +182,23 @@
         .qa-box.part5 h3 {
             color: var(--deploy-dark);
         }
+        .qa-box.part6 h3 {
+            color: var(--sre-dark);
+        }
         .code-inline {
             background: #e2e8f0;
             padding: 2px 6px;
             border-radius: 4px;
             font-family: monospace;
             font-size: 0.9em;
+        }
+        .badge-pass {
+            background: #dcfce7;
+            color: #166534;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.85em;
         }
         .diagram-wrapper {
             background: #f8fafc;
@@ -728,6 +758,115 @@
                 <li><strong>SaaS:</strong> Giao diện web quản lý mã nguồn, Issues, Pull Requests — người dùng cuối sử dụng trực tiếp phần mềm hoàn chỉnh qua trình duyệt.</li>
                 <li><strong>PaaS / FaaS:</strong> <strong>GitHub Actions</strong> và <strong>GitHub Pages</strong> — lập trình viên chỉ cần đưa mã nguồn hoặc tệp cấu hình workflow YAML lên, nền tảng tự động cấp phát môi trường thực thi kiểm thử hoặc lưu trữ web tĩnh mà không cần quản trị máy chủ.</li>
                 <li><strong>IaaS / DaaS:</strong> <strong>GitHub Codespaces</strong> — cung cấp môi trường máy ảo Linux/container riêng biệt có quyền <span class="code-inline">sudo</span>, cho phép cài đặt công cụ hệ thống, chạy Docker daemon và tùy biến hạ tầng tương tự máy chủ ảo.</li>
+            </ul>
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- PHẦN BÀI 6 -->
+        <h2>Phần 6: Giám sát, Chịu lỗi và Đảm bảo Chất lượng Dịch vụ (SLO)</h2>
+
+        <div class="sre-links-box">
+            <p><strong>Health Check Endpoint:</strong> <a href="https://notes-api-2324802010253.vercel.app/health" target="_blank">https://notes-api-2324802010253.vercel.app/health</a></p>
+            <p><strong>Công cụ giám sát &amp; kiểm thử:</strong> Prometheus, Grafana (4 panels), k6 Load Testing (10 VUs / 70s), UptimeRobot (chu kỳ 5 phút)</p>
+        </div>
+
+        <h3>6.1. Báo cáo SLO (Service Level Objectives)</h3>
+        <table class="part6-table">
+            <thead>
+                <tr>
+                    <th style="width: 31%;">Chỉ tiêu</th>
+                    <th style="width: 17%;">Mục tiêu</th>
+                    <th style="width: 24%;">Compose (Codespace)</th>
+                    <th style="width: 28%;">Vercel</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Độ trễ p95 (k6)</strong></td>
+                    <td>&lt; 800 ms</td>
+                    <td><strong>14.32 ms</strong> <span class="badge-pass">Đạt</span></td>
+                    <td><strong>56.77 ms</strong> <span class="badge-pass">Đạt</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Tỉ lệ lỗi (k6)</strong></td>
+                    <td>&lt; 1%</td>
+                    <td><strong>0.00%</strong> <span class="badge-pass">Đạt</span></td>
+                    <td><strong>0.00%</strong> <span class="badge-pass">Đạt</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Uptime 24 giờ (UptimeRobot)</strong></td>
+                    <td>&ge; 99%</td>
+                    <td>–</td>
+                    <td><strong>99.3%</strong> <span class="badge-pass">Đạt</span></td>
+                </tr>
+                <tr>
+                    <td><strong>MTTD sự cố 2</strong></td>
+                    <td>&le; 10 phút</td>
+                    <td>–</td>
+                    <td><strong>1 phút 53 giây (&approx; 1.88 phút)</strong> <span class="badge-pass">Đạt</span></td>
+                </tr>
+                <tr>
+                    <td><strong>MTTR sự cố 2</strong></td>
+                    <td>&le; 15 phút</td>
+                    <td>–</td>
+                    <td><strong>9 phút 45 giây (&approx; 9.75 phút)</strong> <span class="badge-pass">Đạt</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>6.2. Nhật ký Diễn tập Sự cố 2 (Ngắt kết nối MongoDB Atlas trên Vercel)</h3>
+        <table class="part6-table">
+            <thead>
+                <tr>
+                    <th style="width: 22%;">Mốc thời gian</th>
+                    <th style="width: 20%;">Giờ thực tế (UTC+7)</th>
+                    <th style="width: 58%;">Sự kiện ghi nhận</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>T0 (Phát sinh sự cố)</strong></td>
+                    <td><span class="code-inline">23:06:20</span></td>
+                    <td>Sau khi thu hồi IP <span class="code-inline">0.0.0.0/0</span> trên MongoDB Atlas Network Access, endpoint <span class="code-inline">/health</span> chuyển từ <span class="code-inline">HTTP 200</span> sang <span class="code-inline">HTTP 503</span> (<span class="code-inline">"status":"degraded","db":"down"</span>).</td>
+                </tr>
+                <tr>
+                    <td><strong>T1 (Phát hiện sự cố)</strong></td>
+                    <td><span class="code-inline">23:08:13</span></td>
+                    <td>UptimeRobot phát hiện lỗi <span class="code-inline">HTTP 503 - Service Unavailable</span> từ điểm giám sát Nuremberg và gửi email cảnh báo <em>Notes API 2324802010253 is down</em> (<span class="code-inline">16:08:13 UTC</span>).</td>
+                </tr>
+                <tr>
+                    <td><strong>T2 (Khôi phục xong)</strong></td>
+                    <td><span class="code-inline">23:16:05</span></td>
+                    <td>Mở lại quyền truy cập <span class="code-inline">0.0.0.0/0</span> trên Atlas và thực hiện Redeploy trên Vercel; endpoint <span class="code-inline">/health</span> phục hồi hoàn toàn về <span class="code-inline">HTTP 200</span> (<span class="code-inline">"status":"ok","db":"up"</span>).</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>6.3. Giải đáp Câu hỏi Phản biện (Phần 6)</h3>
+
+        <div class="qa-box part6">
+            <h3>1. Chu kỳ 5 phút của UptimeRobot miễn phí đặt giới hạn dưới nào cho MTTD? Muốn phát hiện trong 1 phút thì phải trả giá gì?</h3>
+            <ul>
+                <li><strong>Giới hạn dưới cho MTTD:</strong> Với chu kỳ quét cố định 5 phút, thời gian phát hiện sự cố (MTTD) trong trường hợp xấu nhất có thể lên tới <strong>5 phút</strong> (trung bình khoảng <strong>2,5 phút</strong>), không thể phát hiện kịp thời các sự cố ngắn dưới ngưỡng 5 phút.</li>
+                <li><strong>Cái giá phải trả để phát hiện trong 1 phút:</strong> Tốn chi phí nâng cấp lên gói trả phí của UptimeRobot; lượng request gọi vào <span class="code-inline">/health</span> tăng gấp <strong>5 lần</strong> (từ 288 lên 1.440 lần/ngày, tiêu tốn thêm tài nguyên serverless và băng thông); đồng thời dễ phát sinh nhiễu cảnh báo giả (<em>alert fatigue</em>) khi mạng chập chờn ngắn hạn.</li>
+            </ul>
+        </div>
+
+        <div class="qa-box part6">
+            <h3>2. Vì sao <span class="code-inline">/health</span> chỉ kiểm tra MongoDB mà không gọi Supabase? Nếu kiểm tra mọi phụ thuộc thì có rủi ro gì?</h3>
+            <ul>
+                <li><strong>Lý do chỉ kiểm tra MongoDB:</strong> MongoDB là phụ thuộc cốt lõi quyết định hoạt động của toàn bộ API (xác thực và quản lý ghi chú), trong khi Supabase Storage chỉ phục vụ tính năng phụ (đính kèm tệp) và việc tránh gọi dịch vụ bên ngoài giúp giữ <span class="code-inline">/health</span> phản hồi nhanh, tiết kiệm quota API.</li>
+                <li><strong>Rủi ro nếu kiểm tra mọi phụ thuộc:</strong> Gây ra <em>lỗi dây chuyền giả (cascading failure)</em> — chỉ cần một dịch vụ phụ gặp trục trặc tạm thời, <span class="code-inline">/health</span> sẽ trả về <span class="code-inline">503</span> khiến Load Balancer hoặc hệ thống điều phối (Docker/Kubernetes) hiểu nhầm toàn bộ API đã chết và khởi động lại (restart) container hàng loạt một cách không cần thiết.</li>
+            </ul>
+        </div>
+
+        <div class="qa-box part6">
+            <h3>3. Thử lại có lùi thời gian (Exponential Backoff) giúp gì khi Atlas chập chờn, và gây hại gì khi hàng nghìn phiên bản cùng thử lại một lúc? Đề xuất cải tiến.</h3>
+            <ul>
+                <li><strong>Lợi ích khi Atlas chập chờn:</strong> Giúp ứng dụng tự động phục hồi kết nối khi MongoDB Atlas nghẽn mạng ngắn hạn hoặc đang chuyển đổi node chính (Primary failover), tránh làm sập tiến trình ngay lập tức và giảm áp lực kết nối dồn dập lên cơ sở dữ liệu.</li>
+                <li><strong>Tác hại khi hàng nghìn phiên bản cùng thử lại (<em>Thundering Herd</em>):</strong> Nếu hàng nghìn instance cùng mất kết nối và dùng chung các mốc thời gian chờ cố định (1s, 2s, 4s...), chúng sẽ đồng loạt dội hàng nghìn yêu cầu kết nối lại vào đúng cùng một mili-giây, đánh sập cơ sở dữ liệu ngay khi vừa mới hồi phục.</li>
+                <li><strong>Đề xuất cải tiến:</strong> Bổ sung độ trễ ngẫu nhiên (<strong>Jitter</strong>) vào công thức tính thời gian chờ để phân tán các lượt thử lại, đặt giới hạn trần thời gian chờ tối đa (<em>Max Backoff</em>) và kết hợp mẫu thiết kế <strong>Circuit Breaker</strong> để ngắt mạch tạm thời khi cơ sở dữ liệu ngừng hoạt động kéo dài.</li>
             </ul>
         </div>
 
